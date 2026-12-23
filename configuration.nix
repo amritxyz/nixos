@@ -1,108 +1,149 @@
-{ config, pkgs, ... }:
-
+{ config, pkgs, lib, ... }:
 {
-  imports =
-    [
-      ./hardware-configuration.nix
-    ];
+	imports = [
+		./hardware-configuration.nix
+	];
 
-  # Bootloader.
-  boot.loader.systemd-boot.enable = true;
-  boot.loader.efi.canTouchEfiVariables = true;
+	# Boot
+	boot.loader.systemd-boot.enable = true;
+	boot.loader.efi.canTouchEfiVariables = true;
+	boot.kernelPackages = pkgs.linuxPackages_latest;
 
-  # Use latest kernel.
-  boot.kernelPackages = pkgs.linuxPackages_latest;
+	# Networking
+	networking.hostName = "nyx";
+	networking.networkmanager.enable = true;
+	networking.firewall.enable = false;
 
-  networking.hostName = "nyx";
+	# Locale / time
+	time.timeZone = "Asia/Kathmandu";
+	i18n.defaultLocale = "en_US.UTF-8";
+	console.keyMap = "us";
 
-  # Enable networking
-  networking.networkmanager.enable = true;
+	# X11 / XWayland and keyboard
+	services.xserver = {
+		enable = true;
+		autoRepeatDelay = 250;
+		autoRepeatInterval = 50;
+		xkb = {
+			layout = "us";
+			variant = "";
+			options = "caps:swapescape,ctrl:menu_rctrl";
+		};
+	};
 
-  # Set your time zone.
-  time.timeZone = "Asia/Kathmandu";
+	services.libinput.enable = true;
 
-  # Select internationalisation properties.
-  i18n.defaultLocale = "en_US.UTF-8";
+	# User
+	users.users.void = {
+		isNormalUser = true;
+		description = "void";
+		extraGroups = [
+			"networkmanager"
+			"wheel"
+			"docker"
+		];
+		shell = pkgs.bash;
+		packages = with pkgs; [];
+	};
 
-  # Configure keymap in X11
-  services.xserver.xkb = {
-    layout = "us";
-    variant = "";
-  };
-  services.xserver = {
-    enable = true;
-    autoRepeatDelay = 250;
-    autoRepeatInterval = 50;
-  };
+	# Nix
+	nixpkgs.config.allowUnfree = true;
 
-  users.users.void = {
-    isNormalUser = true;
-    description = "void";
-    extraGroups = [ "networkmanager" "wheel" ];
-    packages = with pkgs; [];
-  };
+	nix.settings = {
+		experimental-features = [ "nix-command" "flakes" ];
+		auto-optimise-store = true;
+		trusted-users = [ "root" "@wheel" ];
+	};
 
-  nixpkgs.config.allowUnfree = true;
+	nix.gc = {
+		automatic = true;
+		dates = "weekly";
+		options = "--delete-older-than 30d";
+	};
 
-  environment.systemPackages = with pkgs; [
-    hyprland
-    hyprlock
-    hyprpaper
-    waybar
-    wtype
-    wofi
-    wl-clipboard
-    foot
-    neovim
-    wget
-    git
-    firefox
-    lf
-    grim
-    slurp
-    imv
-    mpv
-    # dejavu_fonts
-    nerd-fonts.symbols-only
-  ];
+	# System packages needed before Home Manager / by greetd
+	environment.systemPackages = with pkgs; [
+		mango
+		greetd.tuigreet
+		xdg-desktop-portal-wlr
+		xdg-desktop-portal-gtk
+		git
+		wget
+		curl
+		firefox
+	];
 
-xdg = {
-  portal = {
-    enable = true;
-    wlr = {
-      enable = true;
-      settings = {
-        screencast = {
-          output_name = "eDP-1";
-          max_fps = 30;
-          # exec_before = "disable_notifications.sh";
-          # exec_after = "enable_notifications.sh";
-          chooser_type = "simple";
-          chooser_cmd = "${pkgs.slurp}/bin/slurp -f %o -or";
-        };
-      };
-    };
-    extraPortals = with pkgs; [
-      xdg-desktop-portal-hyprland 
-      xdg-desktop-portal-gtk 
-    ];
-  };
-};
+	environment.sessionVariables = {
+		NIXOS_OZONE_WL = "1";
+		MOZ_ENABLE_WAYLAND = "1";
+		ELECTRON_OZONE_PLATFORM_HINT = "wayland";
+	};
 
-  # started in user sessions.
-  # programs.mtr.enable = true;
-  # programs.hyprland.enable = true;
-  # programs.gnupg.agent = {
-  #   enable = true;
-  #   enableSSHSupport = true;
-  # };
+	# Portals for Mango / wlroots
+	xdg.portal = {
+		enable = true;
+		extraPortals = with pkgs; [
+			xdg-desktop-portal-wlr
+			xdg-desktop-portal-gtk
+		];
 
-  # Enable the OpenSSH daemon.
-  # services.openssh.enable = true;
+		config = {
+			common = {
+				"org.freedesktop.impl.portal.ScreenCast" = "wlr";
+				"org.freedesktop.impl.portal.Screenshot" = "wlr";
+				"org.freedesktop.impl.portal.FileChooser" = "gtk";
+			};
 
-  # networking.firewall.enable = false;
+			mango = {
+				default = [ "wlr" "gtk" ];
+				"org.freedesktop.impl.portal.ScreenCast" = [ "wlr" ];
+				"org.freedesktop.impl.portal.Screenshot" = [ "wlr" ];
+				"org.freedesktop.impl.portal.FileChooser" = [ "gtk" ];
+			};
+		};
+	};
 
-  nix.settings.experimental-features = [ "nix-command" "flakes" ];
-  system.stateVersion = "25.05";
+	# Login manager: greetd -> Mango
+	services.greetd = {
+		enable = true;
+		settings.default_session = {
+			command = "${pkgs.greetd.tuigreet}/bin/tuigreet --time --remember --cmd mango";
+			user = "greeter";
+		};
+	};
 
+	services.displayManager.sessionPackages = [ pkgs.mango ];
+
+	# Desktop services
+	programs.dconf.enable = true;
+
+	programs.gnupg.agent = {
+		enable = true;
+		enableSSHSupport = true;
+	};
+
+	hardware.bluetooth.enable = true;
+	hardware.bluetooth.powerOnBoot = true;
+
+	hardware.graphics = {
+		enable = true;
+		extraPackages = with pkgs; [
+			intel-media-driver
+			libvpl
+			vpl-gpu-rt
+			vulkan-intel
+		];
+	};
+
+	services.tlp.enable = true;
+	services.udisks2.enable = true;
+	services.gvfs.enable = true;
+	services.fstrim.enable = true;
+	services.openssh.enable = true;
+	services.gnome.gnome-keyring.enable = true;
+	services.upower.enable = true;
+
+	virtualisation.docker.enable = true;
+
+	system.stateVersion = "25.05";
 }

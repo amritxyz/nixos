@@ -5,6 +5,7 @@
   boot.loader.efi.canTouchEfiVariables = true;
   boot.kernelPackages = pkgs.linuxPackages_latest;
   zramSwap.enable = true;
+  boot.kernel.sysctl = { "vm.swappiness" = 180; "vm.page-cluster" = 0; }; # suits zram
 
   networking.networkmanager.enable = true;
   networking.networkmanager.wifi.powersave = false;
@@ -20,6 +21,9 @@
     experimental-features = [ "nix-command" "flakes" ];
     auto-optimise-store = true;
   };
+  # rebuilds yield to your apps
+  nix.daemonCPUSchedPolicy = "idle";
+  nix.daemonIOSchedClass = "idle";
   nix.gc = {
     automatic = true;
     dates = "weekly";

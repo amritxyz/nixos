@@ -1,4 +1,4 @@
-{ lib, users, ... }:
+{ lib, users, unstable, ... }:
 {
   # Passwords are set by install.sh, never stored in the repo.
   users.users = lib.mapAttrs (_: u: {
@@ -23,6 +23,8 @@
     users = lib.mapAttrs (name: u: {
       imports = [ ../home ] ++ u.modules;
       _module.args.account = u;
+      _module.args.pkgs = unstable;
+      home.enableNixpkgsReleaseCheck = false; # release Home Manager on unstable packages, on purpose
       home.username = name;
       home.homeDirectory = "/home/${name}";
       home.stateVersion = "26.11";

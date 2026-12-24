@@ -2,7 +2,7 @@
 { ... }:
 {
   imports = [
-    ./shell.nix ./git.nix ./gtk.nix ./gpg.nix ./desktop.nix ./theme-apply.nix
+    ./shell.nix ./git.nix ./gtk.nix ./gpg.nix ./desktop.nix ./theme-apply.nix ./packages.nix
     ./generated/cmus.nix
     ./generated/fastfetch.nix
     ./generated/foot.nix

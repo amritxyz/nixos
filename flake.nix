@@ -3,6 +3,8 @@
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
+    # user apps (home/packages.nix); the system stays on the release above
+    nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
     home-manager = {
       url = "github:nix-community/home-manager/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -13,16 +15,17 @@
     };
   };
 
-  outputs = { nixpkgs, home-manager, disko, ... }:
+  outputs = { nixpkgs, nixpkgs-unstable, home-manager, disko, ... }:
     let
       system = "x86_64-linux";
       pkgs = nixpkgs.legacyPackages.${system};
+      unstable = import nixpkgs-unstable { inherit system; config.allowUnfree = true; };
       users = import ./users.nix;
       host = import ./hosts/nyx/vars.nix;
     in
     {
       nixosConfigurations.nyx = nixpkgs.lib.nixosSystem {
-        specialArgs = { inherit users host; };
+        specialArgs = { inherit users host unstable; };
         modules = [
           disko.nixosModules.disko
           home-manager.nixosModules.home-manager

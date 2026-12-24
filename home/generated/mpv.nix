@@ -2,8 +2,6 @@
 { pkgs, ... }:
 {
   xdg.configFile."mpv/mpv.conf".text = ''
-    geometry=70%x70%
-    ytdl-format=bestvideo[height<=720]+bestaudio/best
     hwdec=vaapi
   '';
   xdg.configFile."mpv/input.conf".text = ''

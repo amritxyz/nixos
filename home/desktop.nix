@@ -8,7 +8,7 @@
     pdf = { name = "PDF reader"; exec = "zathura %u"; };
     text = { name = "Text editor"; exec = "foot -e nvim %u"; };
     torrent = { name = "Torrent"; exec = "qbittorrent %U"; };
-    video = { name = "Video viewer"; exec = "mpv --geometry=50% --force-window %f"; };
+    video = { name = "Video viewer"; exec = "mpv %f"; };
   };
   xdg.mimeApps = {
     enable = true;

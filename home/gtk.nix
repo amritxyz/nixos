@@ -1,42 +1,20 @@
-{ pkgs, ... }:
+# settings.ini comes from the active theme (theme.nix) so switching keeps working.
+{ ... }:
 {
-	gtk = {
-		enable = true;
-
-		theme = {
-			name = "Adwaita-dark";
-			package = pkgs.gnome-themes-extra;
-		};
-
-		iconTheme = {
-			name = "Adwaita";
-			package = pkgs.adwaita-icon-theme;
-		};
-
-		gtk3.extraConfig = {
-			gtk-application-prefer-dark-theme = "true";
-		};
-
-		gtk4.extraConfig = {
-			gtk-application-prefer-dark-theme = "true";
-		};
-	};
-
-	dconf.settings = {
-		"org/gnome/desktop/interface" = {
-			color-scheme = "prefer-dark";
-			gtk-theme = "Adwaita-dark";
-			cursor-theme = "Adwaita";
-			cursor-size = 16;
-			font-name = "sans 12";
-			monospace-font-name = "mono 9";
-		};
-
-		"org/gnome/desktop/wm/preferences" = {
-			button-layout = "none";
-			action-double-click-titlebar = "none";
-			action-middle-click-titlebar = "none";
-			titlebar-font = "none";
-		};
-	};
+  xdg.configFile."gtk-2.0/gtkrc".text = ''
+    gtk-theme-name = "Adwaita"
+    gtk-icon-theme-name = "Adwaita"
+  '';
+  xdg.configFile."gtk-3.0/gtk.css".text = ''
+    headerbar.default-decoration {
+    	margin-top: -100px;
+    	margin-bottom: 50px;
+    }
+  '';
+  xdg.configFile."gtk-4.0/gtk.css".text = ''
+    headerbar.default-decoration {
+    	margin-top: -100px;
+    	margin-bottom: 50px;
+    }
+  '';
 }

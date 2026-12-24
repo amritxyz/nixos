@@ -1,15 +1,29 @@
-{ config, pkgs, lib, ... }:
+# Shared by every user.
+{ ... }:
 {
-	imports = [
-		./git.nix
-		./gtk.nix
-		./qt.nix
-		./shell.nix
-		./files.nix
-		./packages.nix
-	];
+  imports = [
+    ./shell.nix ./git.nix ./gtk.nix ./gpg.nix ./desktop.nix ./theme-apply.nix
+    ./generated/cmus.nix
+    ./generated/fastfetch.nix
+    ./generated/foot.nix
+    ./generated/fuzzel.nix
+    ./generated/kanshi.nix
+    ./generated/lf.nix
+    ./generated/mako.nix
+    ./generated/mango.nix
+    ./generated/misc.nix
+    ./generated/mpv.nix
+    ./generated/portal.nix
+    ./generated/qt.nix
+    ./generated/seedApps.nix
+    ./generated/theme.nix
+    ./generated/tmux.nix
+    ./generated/waybar.nix
+    ./generated/zathura.nix
+  ];
 
-	home.username = "void";
-	home.homeDirectory = "/home/void";
-	home.stateVersion = "25.05";
+  home.file.".local/bin" = {
+    source = ./bin;
+    recursive = true;
+  };
 }

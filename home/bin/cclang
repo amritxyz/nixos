@@ -1,0 +1,92 @@
+#!/bin/sh
+
+if [ $# -gt 0 ]; then
+	n="$1"
+else
+	i=000
+	while [ -d "${i}-project" ]; do
+		i=$(printf "%03d" $((10#$i + 1)))
+	done
+	n="${i}-project"
+fi
+
+s="$n/src"
+
+mkdir -p "$s"
+
+cat > "$s/main.c" << 'EOF'
+#include <stdio.h>
+#include <stdlib.h>
+
+#include "main.h"
+
+int main(void)
+{
+	return 0;
+}
+EOF
+
+cat > "$s/main.h" << 'EOF'
+#ifndef MAIN_H
+#define MAIN_H
+
+#include <stdint.h>
+
+typedef uint8_t  u8;
+typedef uint16_t u16;
+typedef uint32_t u32;
+typedef uint64_t u64;
+
+typedef int8_t   i8;
+typedef int16_t  i16;
+typedef int32_t  i32;
+typedef int64_t  i64;
+
+typedef i8  b8;
+typedef i32 b32;
+
+typedef float  f32;
+typedef double f64;
+
+#endif
+EOF
+
+cat > "$n/Makefile" << 'EOF'
+CC      = cc
+CFLAGS  = -Wall -Wextra -Werror -std=c99 -Isrc
+# LDFLAGS = -lm
+
+SRC     = src/main.c
+OBJ     = build/main.o
+OUT     = bin/main
+HEADERS = src/main.h
+
+all: dirs $(OUT)
+
+dirs:
+	mkdir -p build bin
+
+build/%.o: src/%.c $(HEADERS)
+	$(CC) $(CFLAGS) -c $< -o $@
+
+$(OUT): $(OBJ)
+	$(CC) $(OBJ) $(LDFLAGS) -o $(OUT)
+
+run: all
+	./$(OUT)
+
+clean:
+	rm -rf build bin
+
+.PHONY: all dirs run clean
+EOF
+
+cat > "$n/.gitignore" << 'EOF'
+*.o
+*.obj
+*.out
+build/
+bin/
+EOF
+
+echo "Project '$n' ready."

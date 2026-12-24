@@ -1,39 +1,37 @@
 {
-	description = "NixOS configuration for nyx";
+  description = "nyx - reproducible NixOS";
 
-	inputs = {
-		nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+  inputs = {
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
+    home-manager = {
+      url = "github:nix-community/home-manager/release-26.11";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    disko = {
+      url = "github:nix-community/disko";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+  };
 
-		home-manager = {
-			url = "github:nix-community/home-manager";
-			inputs.nixpkgs.follows = "nixpkgs";
-		};
+  outputs = { nixpkgs, home-manager, disko, ... }:
+    let
+      system = "x86_64-linux";
+      pkgs = nixpkgs.legacyPackages.${system};
+      users = import ./users.nix;
+      host = import ./hosts/nyx/vars.nix;
+    in
+    {
+      nixosConfigurations.nyx = nixpkgs.lib.nixosSystem {
+        specialArgs = { inherit users host; };
+        modules = [
+          disko.nixosModules.disko
+          home-manager.nixosModules.home-manager
+          ./hosts/nyx
+        ];
+      };
 
-		disko = {
-			url = "github:nix-community/disko";
-			inputs.nixpkgs.follows = "nixpkgs";
-		};
-	};
-
-	outputs = { self, nixpkgs, home-manager, disko, ... }: {
-		nixosConfigurations.nyx = nixpkgs.lib.nixosSystem {
-			system = "x86_64-linux";
-
-			modules = [
-				./configuration.nix
-					./hardware-configuration.nix
-					./disko.nix
-					disko.nixosModules.disko
-
-					home-manager.nixosModules.home-manager
-
-					{
-						home-manager.useGlobalPkgs = true;
-						home-manager.useUserPackages = true;
-						home-manager.backupFileExtension = "backup";
-						home-manager.users.void = import ./home;
-					}
-			];
-		};
-	};
+      userNames = toString (builtins.attrNames users);
+      packages.${system}.disko = disko.packages.${system}.disko;
+      devShells.${system} = import ./shells.nix { inherit pkgs; };
+    };
 }

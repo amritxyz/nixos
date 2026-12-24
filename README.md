@@ -16,7 +16,8 @@ Reboot, log in on tty1 (Mango starts), then run once per user:
 (The `work` user cannot read void's home: clone the repo or copy that script for them.)
 
 ## Daily use
-- Edit, then `nrs` (rebuild). Commit `flake.lock` and `hosts/nyx/hardware.nix`.
+- Edited app configs or dotfiles: `hms` (your user only, no sudo, lasts until reboot). Then `nrs` to keep them.
+- Packages, services, users, system: `nrs` (full rebuild). Commit `flake.lock` and `hosts/nyx/hardware.nix`.
 - Update versions: `nix flake update`, then `nrs`. Roll back from the boot menu.
 - Users: `users.nix`. Work-only packages: `home/work.nix`. Fill in the work git identity.
 - C/SDL/raylib: `nix develop ~/.local/git-repos/nixos#c` (also `#mingw`, `#wasi`).

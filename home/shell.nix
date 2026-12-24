@@ -84,7 +84,7 @@ in
       jsql = "java -cp .:${jdbc}";
       jsqlc = "javac -cp .:${jdbc}";
       pc = "sudo nix-collect-garbage -d";
-      nrs = "sudo nixos-rebuild switch --flake ${repo}#nyx";
+      nrs = "sudo nixos-rebuild switch --flake ${repo}";
     };
 
     initExtra = ''
@@ -139,20 +139,29 @@ in
 
 
     man() {
-    	LESS_TERMCAP_mb=$'\e[1;32m' \
-    	LESS_TERMCAP_md=$'\e[1;32m' \
-    	LESS_TERMCAP_me=$'\e[0m' \
-    	LESS_TERMCAP_se=$'\e[0m' \
-    	LESS_TERMCAP_so=$'\e[30;43m' \
-    	LESS_TERMCAP_ue=$'\e[0m' \
-    	LESS_TERMCAP_us=$'\e[1;4;31m' \
-    	GROFF_NO_SGR=1 \
-    	command man "$@"
+        LESS_TERMCAP_mb=$'\e[1;32m' \
+        LESS_TERMCAP_md=$'\e[1;32m' \
+        LESS_TERMCAP_me=$'\e[0m' \
+        LESS_TERMCAP_se=$'\e[0m' \
+        LESS_TERMCAP_so=$'\e[30;43m' \
+        LESS_TERMCAP_ue=$'\e[0m' \
+        LESS_TERMCAP_us=$'\e[1;4;31m' \
+        GROFF_NO_SGR=1 \
+        command man "$@"
     }
 
     psql() {
-    	[ -d "$XDG_CONFIG_HOME/pg" ] || { mkdir -p "$XDG_CONFIG_HOME/pg" && chmod 700 "$XDG_CONFIG_HOME/pg"; }
-    	command psql "$@"
+        [ -d "$XDG_CONFIG_HOME/pg" ] || { mkdir -p "$XDG_CONFIG_HOME/pg" && chmod 700 "$XDG_CONFIG_HOME/pg"; }
+        command psql "$@"
+    }
+
+    # Apply only this user's Home Manager config, without sudo.
+    # shortcut: boot re-applies the last nrs, and packages are not installed; run nrs to keep changes
+    hms() {
+        local out
+        out=$(nix build --no-link --print-out-paths \
+            "${repo}#nixosConfigurations.$HOSTNAME.config.home-manager.users.$USER.home.activationPackage") || return
+        HOME_MANAGER_BACKUP_EXT=backup HOME_MANAGER_BACKUP_OVERWRITE=1 "$out/activate" --driver-version 1
     }
   '';
 
